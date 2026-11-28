@@ -212,8 +212,10 @@ namespace MesaPartesDigital
 
             if (!Persistencia.Guardar())
             {
-                MessageBox.Show("El expediente se registró, pero no se pudo escribir el archivo.",
+                Repositorio.cantidad--;
+                MessageBox.Show("No se pudo guardar el expediente.",
                                 "Error de archivo", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
             }
 
             MostrarTodos();
@@ -275,7 +277,13 @@ namespace MesaPartesDigital
                 CancelarEdicion();
 
             Repositorio.OrdenarPorCodigo();
-            Persistencia.Guardar();
+            if (!Persistencia.Guardar())
+            {
+                Persistencia.Cargar();
+                MostrarTodos();
+                MessageBox.Show("No se pudo guardar el orden.");
+                return;
+            }
             MostrarTodos();
             lblResumen.Text = "Expedientes ordenados por código (" + Repositorio.cantidad + ").";
         }
@@ -292,9 +300,15 @@ namespace MesaPartesDigital
             string codigo = Convert.ToString(grid.CurrentRow.Cells["colCodigo"].Value);
             int indice = Repositorio.BuscarPorCodigo(codigo);
 
+            string anterior = indice >= 0 ? Repositorio.estados[indice] : null;
             if (Repositorio.ActualizarEstado(indice, cboNuevoEstado.Text))
             {
-                Persistencia.Guardar();
+                if (!Persistencia.Guardar())
+                {
+                    Repositorio.estados[indice] = anterior;
+                    MessageBox.Show("No se pudo guardar el estado.");
+                    return;
+                }
                 MostrarTodos();
                 lblResumen.Text = "Estado de " + codigo + " actualizado a: " + cboNuevoEstado.Text;
             }

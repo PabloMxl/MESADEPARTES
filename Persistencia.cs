@@ -25,7 +25,12 @@ namespace MesaPartesDigital
                                 Repositorio.nombres[i] + "|" + Repositorio.asuntos[i] + "|" +
                                 Repositorio.fechas[i] + "|" + Repositorio.estados[i];
                 }
-                File.WriteAllLines(RUTA, lineas, Encoding.UTF8);
+                string temporal = RUTA + ".tmp";
+                File.WriteAllLines(temporal, lineas, Encoding.UTF8);
+                if (File.Exists(RUTA))
+                    File.Replace(temporal, RUTA, RUTA + ".bak");
+                else
+                    File.Move(temporal, RUTA);
                 return true;
             }
             catch (IOException) { return false; }
